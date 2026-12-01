@@ -1,0 +1,20 @@
+body{
+    background-color: red;
+}
+
+.budget-card-row{
+    margin-top:20px;
+
+}
+.monthly-row{
+    margin-top:20px;
+}
+.spent-by-category-row{
+    margin-top:20px;
+}
+.table-row{
+    margin-top:20px;
+}
+.form-row{
+    margin-top:20px;
+}

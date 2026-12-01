@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Budget Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js" defer></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="row title-row">
+            <div class="col-md-12">
+                <h1 class="text-center">Student Budget Dashboard</h1>
+            </div>
+
+        </div>
+        <div class="row budget-card-row">
+            <div class="col-sm-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Budget</h5>
+                        <p class="card-text" id="total-budget">€0.00</p>
+                    </div>
+                </div>
+
+            </div>
+            <div class="col-sm-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Spent</h5>
+                        <p class="card-text" id="total-spent">€0.00</p>
+                    </div>
+                </div>
+
+
+            </div>
+            <div class="col-sm-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Remaining</h5>
+                        <p class="card-text" id="total-remaining">€0.00</p>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+        <div class="row monthly-row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Monthly Spending</h5>
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <div class="row spent-by-category-row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Spent by Category</h5>
+                        <canvas id="spentByCategoryChart"></canvas>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+        <div class="row form-row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Add Transaction</h5>
+
+                        <form id="transaction-form">
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Description</label>
+                                <input type="text" id="description" class="form-control" placeholder="e.g. Tesco shop"
+                                    required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="amount" class="form-label">Amount (€)</label>
+                                <input type="number" id="amount" class="form-control" min="0.01" step="0.01" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="date" class="form-label">Date</label>
+                                <input type="date" id="date" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="category" class="form-label">Category</label>
+                                <select id="category" class="form-select" required>
+                                    <option value="">Choose...</option>
+                                    <option value="1">Food</option>
+                                    <option value="2">Transport</option>
+                                    <option value="3">Clothing</option>
+                                    <option value="4">Rent</option>
+                                    <option value="5">Bills</option>
+                                    <option value="6">Leisure</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row table-row mt-4">
+
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Transactions</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="filter-month" class="form-label">Month</label>
+                                <input type="month" id="filter-month" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="filter-category" class="form-label">Category</label>
+                                <select id="filter-category" class="form-select">
+                                    <option value="">All</option>
+                                    <option value="1">Food</option>
+                                    <option value="2">Transport</option>
+                                    <option value="3">Clothing</option>
+                                    <option value="4">Rent</option>
+                                    <option value="5">Bills</option>
+                                    <option value="6">Leisure</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="border rounded-3 overflow-auto">
+                            <table class="table table-striped table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Date</th>
+                                        <th scope="col">Description</th>
+                                        <th scope="col">Category</th>
+                                        <th scope="col">Amount</th>
+                                        <th scope="col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactions-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+        crossorigin="anonymous"></script>
+</body>
+
+</html>
