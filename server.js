@@ -4,6 +4,7 @@ const{ MongoClient, ObjectId } = require("mongodb")
 // cerates the express app and configures
 
 const app = express()
+app.use(express.json())
 app.use(express.static('public'))
 const client = new MongoClient("mongodb://localhost:27017")
 
@@ -30,9 +31,16 @@ async function start(){
 
         }
     })
+    
     const transactions  = client.db("Student_budget"). collection("Transactions")
-    app.post("/api/Transactions", async(req,res) => {
-        const  { description, amount, date, type, categoryId } = req.body ?? {}
+    async function saveTransaction(req,res) {
+        const {id} = req.params
+        const{ description,amount,date,type,categoryId} = req.body ?? {}
+
+        if( id !== undefined && !/^[a-f0-9]{24}$/i.test(id)){
+            return res.status(400).json({error: "invalid transaction id"})
+        }
+       
         // checks the fields send by form
         if(typeof description !== "string" || !description.trim()){
              return res.status(400).json({error: "Please enetr a description."})
@@ -47,11 +55,8 @@ async function start(){
              return res.status(400).json({error: "Category must be 24 characters."})
            }
            
-        console.log("date check: ", {
-            value:JSON.stringify(date),
-            type: typeof Data,
-            matches:/^\d(4)-\d{2}-\d{2}$/.test(date)
-        })
+    
+
         
         if( typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)){
              return res.status(400).json({error: "date must use format of yyyy-mm-dd."})
@@ -70,19 +75,126 @@ async function start(){
 
                 }
                 // saves transaction and return its new id
-                const result = await transactions.insertOne({
-                    description: description.trim(), amount, date: transactionDate, type, categoryId: categoryObjectId
+                const transaction = {
+                    description: description.trim(),
+                    amount,
+                    date: transactionDate,
+                    type,
+                    categoryId: categoryObjectId
+                }
+                // PUT updates the existing document
+                if( id !== undefined){
+                    const result = await transactions.updateOne(
+                        {_id: new ObjectId(id)},
+                        {$set:transaction}
+                    )
+                if(result.matchedCount === 0 ){
+                    return res.status(404).json({error: "Transaction not found"})
+                }
+                    return res.status(200).json({ _id: id, ...transaction})
 
-                })
-                res.status(201).json({_id: result.insertedId})
+                }
+                // POST created new documents
+                const result = await transactions.insertOne(transaction)
+                return res.status(201).json({ _id: result.insertedId})
+
+                
             }catch(error){
                 console.error(error)
                 res.status(500).json({error:"Can not save the transaction."})
             }
         
+    }
+    app.post("/api/Transactions", saveTransaction)
+    app.put("/api/Transactions/:id", saveTransaction)
+    // this returns saved transactions
+    app.get("/api/Transactions", async (req,res) =>{
+        try{
+            const documents = await transactions.find({}).sort({date: -1}).toArray()
+            res.json(documents)
+        }catch(error){
+            console.error(error)
+            res.status(500).json({error: "We could not load Transactions!!!"})
+
+        }
     })
 
-    // start acceptin request on port 3000
+    // this one deletes the transactions that matches id
+    app.delete("/api/Transactions/:id", async (req,res) =>{
+        const {id} = req.params
+
+        // checks if transaction id is in valid format
+        if(!/^[a-f0-9]{24}$/i.test(id)){
+            return  res.status(400).json({error: "Invalid Transaction ID!!!"})
+        }
+        try{
+            const result = await transactions.deleteOne({_id: new ObjectId(id)})
+            if(result.deletedCount === 0){
+                return res.status(404).json({error: "Transaction is not found!!!"})
+
+            }
+            return res.status(204).end()
+        }catch(error){
+            console.error(error)
+            return res.status(500).json({error: "Could not delete your transaction!!!"})
+        }
+    })
+
+    //selects the budget collection in database
+    const budgets = client.db("Student_budget").collection("Budget")
+
+    // convert date into foramt of yyyy-mm
+    function currentBudgetMonth(){
+        return new Date().toISOString().slice(0,7)
+    }
+    // "get" loads the current budgets month
+    app.get("/api/Budget", async (req,res) =>{
+        try{
+            const month = currentBudgetMonth()
+
+            // find document whose id magtches with the current month
+            const budget = await budgets.findOne({ _id: month})
+
+            // return null if not budget has beeen saved
+            res.json({month, amount:budget?.amount ?? 0})
+        }catch(error){
+            // print db error in node terminal
+            console.error(error)
+            res.status(500).json({error: "Could not load the budget"})
+        }
+
+    })
+
+    // "put" saves the amount sent by budget card in html
+    app.put("/api/Budget", async (req,res) => {
+        // reads amount form JSON
+        const {amount} = req.body ?? {}
+
+        // requires 0 or more
+        if(!Number.isFinite(amount) || amount < 0){
+            return res.status(400).json({error: "Enter a postive budget amount"})
+        }
+        try{
+            const month = currentBudgetMonth()
+            // $set changes amount for this month
+            // uspert creates the document on first save in the month
+
+            await budgets.updateOne(
+                {_id: month},
+                {$set:{month,amount}},
+                {upsert: true}
+            )
+            // returns the saved value
+            return res.json({month, amount})
+
+        }catch(error){
+            console.error(error)
+            return res.status(500).json({error: "Could not save the budget!!!"})
+
+        }
+    })
+
+    // start accepting request on port 3000
     app.listen(3001,"127.0.0.1", () => {
         console.log(" Category api ready at  http://127.0.0.1:3001/api/Category")
     })
@@ -90,7 +202,7 @@ async function start(){
 
 // logs any errors that occurs while startinf the file
 start().catch(console.error)
+//hioh
 
-// this allows nathan to acces from public folder
-app.use(express.static(__dirname + "/public"))
+
 
