@@ -1,6 +1,7 @@
 let allCategories = []
 let budgetAmount = 0
 let categoryChart = null
+let monthlyChart = null
 async function apiGrabber(){ //function to get the data from mongo db 
   const response = await fetch("http://127.0.0.1:3001/api/Category") //fecthing data 
   const data = await response.json() //decalring the data 
@@ -65,6 +66,7 @@ async function loadTransactions(){ //fucntion to load the transactions
   renderTransactions(transactionData)
   renderCards(transactionData)
   renderCategoryChart(transactionData)
+  renderMonthlyChart(transactionData)
 }
 
 
@@ -143,6 +145,26 @@ function renderCategoryChart(transactions){
     data: {
       labels: Object.keys(totals),
       datasets: [{ data: Object.values(totals) }]
+    }
+  })
+}
+//funvtion for the monthly spending chart 
+function renderMonthlyChart(transactions){
+  const totals = {}
+  transactions.forEach(transaction => {
+    if (transaction.type !== "expense") return
+    const month = transaction.date.slice(0, 7)
+    totals[month] = (totals[month] || 0) + transaction.amount
+  })
+  const months = Object.keys(totals).sort()   // oldest month first
+
+  if (monthlyChart) monthlyChart.destroy()
+
+  monthlyChart = new Chart(document.getElementById("monthlyChart"), {
+    type: "bar",
+    data: {
+      labels: months,
+      datasets: [{ label: "Spent per month", data: months.map(m => totals[m]) }]
     }
   })
 }
