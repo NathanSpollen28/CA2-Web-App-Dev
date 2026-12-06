@@ -1,7 +1,9 @@
+//global variables
 let allCategories = []
 let budgetAmount = 0
 let categoryChart = null
 let monthlyChart = null
+let allTransactions = []
 async function apiGrabber(){ //function to get the data from mongo db 
   const response = await fetch("http://127.0.0.1:3001/api/Category") //fecthing data 
   const data = await response.json() //decalring the data 
@@ -59,14 +61,32 @@ saveBudgetButton.addEventListener("click", async () => {
   loadTransactions()
 })
 
+document.getElementById("filter-month").addEventListener("change", applyFilters)
+document.getElementById("filter-category").addEventListener("change", applyFilters)
+
 async function loadTransactions(){ //fucntion to load the transactions
   const transactionCatacher = await fetch("http://127.0.0.1:3001/api/Transactions") //catxhing transactions api from mongodb 
   const transactionData = await transactionCatacher.json()
   console.log(transactionData)
-  renderTransactions(transactionData)
-  renderCards(transactionData)
-  renderCategoryChart(transactionData)
-  renderMonthlyChart(transactionData)
+  allTransactions = transactionData
+  applyFilters()
+}
+
+function applyFilters(){
+  const month = document.getElementById("filter-month").value
+  const category = document.getElementById("filter-category").value
+  const filtered = allTransactions.filter(transaction => {
+    if (month && transaction.date.slice(0, 7) !== month) return false
+    if (category && transaction.categoryId !== category) return false
+    return true
+  })
+
+  renderTransactions(filtered)
+  renderCards(filtered)
+  renderCategoryChart(filtered)
+  renderMonthlyChart(filtered)
+
+
 }
 
 
@@ -88,8 +108,8 @@ async function loadTransactions(){ //fucntion to load the transactions
     <td><button class="btn btn-sm btn-danger">Delete</button></td>`
     tableFinder.appendChild(transactionRow)
     const deleteButton = transactionRow.querySelector("button")
-    deleteButton.addEventListener("click", async() =>{
-      if (!confirm("Delete this transaction?")) return
+    deleteButton.addEventListener("click", async() =>{ //making a delete button to remove transactions
+      if (!confirm("Delete this transaction?")) return // check before deleting
       await fetch(`/api/Transactions/${transaction._id}`, { method: "DELETE" })
       loadTransactions()
 
