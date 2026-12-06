@@ -172,7 +172,10 @@ function renderCategoryChart(transactions){
     data: {
       labels: Object.keys(totals),
       datasets: [{ data: Object.values(totals) }]
-    }
+    },
+    options: { maintainAspectRatio: false }
+    
+    
   })
 }
 //funvtion for the monthly spending chart 
