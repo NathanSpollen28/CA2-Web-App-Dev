@@ -1,3 +1,6 @@
+let allCategories = []
+let budgetAmount = 0
+let categoryChart = null
 async function apiGrabber(){ //function to get the data from mongo db 
   const response = await fetch("http://127.0.0.1:3001/api/Category") //fecthing data 
   const data = await response.json() //decalring the data 
@@ -16,7 +19,9 @@ async function apiGrabber(){ //function to get the data from mongo db
     console.log(category.name)
   })
   console.log(data)
-
+allCategories = data
+await loadBudget()
+loadTransactions()
   
 }
 apiGrabber()
@@ -24,7 +29,7 @@ apiGrabber()
 const transactionForm = document.getElementById("transaction-form")//targeting id in html 
 transactionForm.addEventListener("submit", async (event) => {
   event.preventDefault() //stops form reloading on submit  
-  const description2 = document.getElementById("description").value
+  const description = document.getElementById("description").value
   const amount = Number(document.getElementById("amount").value)
   const date = document.getElementById("date").value
   const type = document.getElementById("type").value
@@ -35,8 +40,22 @@ transactionForm.addEventListener("submit", async (event) => {
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({description,amount,date,type,categoryId :category })
 })
+
 const result = await response.json()
 console.log(response.status, result)
+loadTransactions()
+})
+//save income button 
+const saveBudgetButton = document.getElementById("save-budget")
+saveBudgetButton.addEventListener("click", async () => {
+  const amount = Number(document.getElementById("budget-input").value)
+  await fetch("/api/Budget", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ amount })
+  })
+  await loadBudget()
+  loadTransactions()
 })
 
 async function loadTransactions(){ //fucntion to load the transactions
@@ -44,20 +63,25 @@ async function loadTransactions(){ //fucntion to load the transactions
   const transactionData = await transactionCatacher.json()
   console.log(transactionData)
   renderTransactions(transactionData)
-
-
-
+  renderCards(transactionData)
+  renderCategoryChart(transactionData)
 }
-loadTransactions()
+
+
+
+
+
  function renderTransactions(transactions){ //function to take in transactions and display in the table 
   const tableFinder = document.getElementById("transactions-body") // 
   tableFinder.innerHTML = "" //clears the table for the next run 
   transactions.forEach(transaction =>{
     const transactionRow = document.createElement("tr") //creating the transaction row element 
+    const match = allCategories.find(c => c._id === transaction.categoryId)
+    const categoryName = match ? match.name : "Unknown"
     transactionRow.innerHTML = `
-    <td>${transaction.date}</td>
+    <td>${transaction.date.slice(0,10)}</td>
     <td>${transaction.description}</td>
-    <td>${transaction.categoryId}</td>
+    <td>${categoryName}</td>
     <td>${transaction.amount}</td>
     <td></td>`
     tableFinder.appendChild(transactionRow)
@@ -67,12 +91,61 @@ loadTransactions()
 
 
   })
+  
 }
 const testTransactions = [
   { date: "2026-12-01", description: "Tesco shop", categoryId: "food-test", amount: 25.50 },
   { date: "2026-12-03", description: "Bus ticket", categoryId: "transport-test", amount: 3.20 }
 ]
-renderTransactions(testTransactions)
+//renderTransactions(testTransactions)
+
+function renderCards(transactions){
+  let income = 0
+  let spent  = 0
+  transactions.forEach(transaction => {
+  if (transaction.type === "expense") {
+    spent += transaction.amount
+  } else {
+    income += transaction.amount
+  }
+})
+const remaining = budgetAmount - spent
+document.getElementById("total-remaining").textContent = "€" + remaining.toFixed(2)
+document.getElementById("total-spent").textContent = "€" + spent.toFixed(2)
+document.getElementById("total-income").textContent = "€" + income.toFixed(2)
+
+ 
+  
+
+  
+}
+async function loadBudget(){ //budget 
+  const budgetResponse = await fetch("/api/Budget") //fecthing the api 
+  const budgetData = await budgetResponse.json() ///storing the api in budget data
+  budgetAmount = budgetData.amount
+  const totalBudget = document.getElementById("total-budget").textContent = "€" + budgetAmount.toFixed(2)
+  
+
+}
+//visualisation card (chart/pie )
+function renderCategoryChart(transactions){
+  const totals = {}
+  transactions.forEach(transaction =>{
+    if(transaction.type !== "expense") return
+    const match = allCategories.find(c => c._id === transaction.categoryId)
+    const name = match ? match.name : "Unknown"
+    totals[name] = (totals[name]||0) + transaction.amount
+  })
+    if (categoryChart) categoryChart.destroy()   // remove the old chart first
+
+  categoryChart = new Chart(document.getElementById("spentByCategoryChart"), {
+    type: "pie",
+    data: {
+      labels: Object.keys(totals),
+      datasets: [{ data: Object.values(totals) }]
+    }
+  })
+}
 
 
 
