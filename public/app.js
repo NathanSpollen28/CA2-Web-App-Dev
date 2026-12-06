@@ -71,7 +71,7 @@ async function loadTransactions(){ //fucntion to load the transactions
   allTransactions = transactionData
   applyFilters()
 }
-
+//applies filters to show only what was spent in by category and by month 
 function applyFilters(){
   const month = document.getElementById("filter-month").value
   const category = document.getElementById("filter-category").value
