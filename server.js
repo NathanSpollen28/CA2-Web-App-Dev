@@ -1,3 +1,4 @@
+
 const express = require("express")
 const{ MongoClient, ObjectId } = require("mongodb")
 
@@ -5,6 +6,7 @@ const{ MongoClient, ObjectId } = require("mongodb")
 
 const app = express()
 app.use(express.static('public'))
+app.use(express.json())
 const client = new MongoClient("mongodb://localhost:27017")
 
 async function start(){

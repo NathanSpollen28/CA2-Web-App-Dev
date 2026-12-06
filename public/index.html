@@ -106,15 +106,16 @@
                                 <input type="date" id="date" class="form-control" required>
                             </div>
                             <div class="mb-3">
+                                <label for="type" class="form-label">Type</label>
+                                <select id="type" class="form-select" required>
+                                    <option value="expense">Expense</option>
+                                    <option value="income">Income</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
                                 <label for="category" class="form-label">Category</label>
                                 <select id="category" class="form-select" required>
-                                    <option value="">Choose...</option>
-                                    <option value="1">Food</option>
-                                    <option value="2">Transport</option>
-                                    <option value="3">Clothing</option>
-                                    <option value="4">Rent</option>
-                                    <option value="5">Bills</option>
-                                    <option value="6">Leisure</option>
+                                    
                                 </select>
                             </div>
                             <button type="submit" class="btn btn-primary">Add</button>
@@ -138,12 +139,7 @@
                                 <label for="filter-category" class="form-label">Category</label>
                                 <select id="filter-category" class="form-select">
                                     <option value="">All</option>
-                                    <option value="1">Food</option>
-                                    <option value="2">Transport</option>
-                                    <option value="3">Clothing</option>
-                                    <option value="4">Rent</option>
-                                    <option value="5">Bills</option>
-                                    <option value="6">Leisure</option>
+            
                                 </select>
                             </div>
                         </div>
@@ -170,7 +166,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
         crossorigin="anonymous"></script>
-        <script src="app.js"></script>
+        
 </body>
 
 </html>
