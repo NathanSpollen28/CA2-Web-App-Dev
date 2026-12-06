@@ -85,8 +85,15 @@ async function loadTransactions(){ //fucntion to load the transactions
     <td>${transaction.description}</td>
     <td>${categoryName}</td>
     <td>${transaction.amount}</td>
-    <td></td>`
+    <td><button class="btn btn-sm btn-danger">Delete</button></td>`
     tableFinder.appendChild(transactionRow)
+    const deleteButton = transactionRow.querySelector("button")
+    deleteButton.addEventListener("click", async() =>{
+      if (!confirm("Delete this transaction?")) return
+      await fetch(`/api/Transactions/${transaction._id}`, { method: "DELETE" })
+      loadTransactions()
+
+    })
 
 
   
