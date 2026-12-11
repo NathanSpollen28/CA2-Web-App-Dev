@@ -6,10 +6,14 @@ const{ MongoClient, ObjectId } = require("mongodb")
 
 const app = express()
 app.use(express.json())
-app.use(express.static('public'))
-app.use(express.json())
-const client = new MongoClient("mongodb://localhost:27017")
 
+
+app.use(express.static(__dirname + "/public"))
+
+// Atlas connection on MONGO_URI
+const client = new MongoClient(
+    process.env.MONGO_URI || "mongodb://localhost:27017"
+)
 async function start(){
     // connect to db before starts the web server
     await client.connect()
@@ -84,12 +88,13 @@ async function start(){
                     type,
                     categoryId: categoryObjectId
                 }
-                // PUT updates the existing document
+                // PUT updates the existing document and keeps original _id
                 if( id !== undefined){
                     const result = await transactions.updateOne(
                         {_id: new ObjectId(id)},
                         {$set:transaction}
                     )
+                    // this tells whether the record exist
                 if(result.matchedCount === 0 ){
                     return res.status(404).json({error: "Transaction not found"})
                 }
@@ -100,7 +105,7 @@ async function start(){
                 const result = await transactions.insertOne(transaction)
                 return res.status(201).json({ _id: result.insertedId})
 
-                
+             // ctahes and disaplyes the error   
             }catch(error){
                 console.error(error)
                 res.status(500).json({error:"Can not save the transaction."})
@@ -111,7 +116,9 @@ async function start(){
     app.put("/api/Transactions/:id", saveTransaction)
     // this returns saved transactions
     app.get("/api/Transactions", async (req,res) =>{
+
         try{
+            // sortes the dates in descending order or as they come
             const documents = await transactions.find({}).sort({date: -1}).toArray()
             res.json(documents)
         }catch(error){
@@ -196,9 +203,12 @@ async function start(){
         }
     })
 
-    // start accepting request on port 3000
-    app.listen(3001,"127.0.0.1", () => {
-        console.log(" Category api ready at  http://127.0.0.1:3001/api/Category")
+    const port = Number(process.env.PORT || 3001)
+    const host = process.env.PORT ? "0.0.0.0" : "127.0.0.1"
+
+
+    app.listen(port,host, () => {
+        console.log(`Student Buidget server is ready on the port ${port}`)
     })
 }
 
