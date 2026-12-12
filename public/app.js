@@ -65,7 +65,7 @@ document.getElementById("filter-month").addEventListener("change", applyFilters)
 document.getElementById("filter-category").addEventListener("change", applyFilters)
 
 async function loadTransactions(){ //fucntion to load the transactions
-  const transactionCatacher = await fetch("http://127.0.0.1:3001/api/Transactions") //catxhing transactions api from mongodb 
+  const transactionCatacher = await fetch("api/Transactions") //catxhing transactions api from mongodb 
   const transactionData = await transactionCatacher.json()
   console.log(transactionData)
   allTransactions = transactionData
