@@ -5,7 +5,7 @@ let categoryChart = null
 let monthlyChart = null
 let allTransactions = []
 async function apiGrabber(){ //function to get the data from mongo db 
-  const response = await fetch("http://127.0.0.1:3001/api/Category") //fecthing data 
+  const response = await fetch("api/Category") //fecthing data 
   const data = await response.json() //decalring the data 
   const categorySelect = document.getElementById("filter-category")
   const formSelect = document.getElementById("category")
