@@ -5,7 +5,7 @@ let categoryChart = null
 let monthlyChart = null
 let allTransactions = []
 async function apiGrabber(){ //function to get the data from mongo db 
-  const response = await fetch("api/Category") //fecthing data 
+  const response = await fetch("/api/Category") //fecthing data 
   const data = await response.json() //decalring the data 
   const categorySelect = document.getElementById("filter-category")
   const formSelect = document.getElementById("category")
@@ -46,6 +46,7 @@ transactionForm.addEventListener("submit", async (event) => {
 
 const result = await response.json()
 console.log(response.status, result)
+transactionForm.reset()
 loadTransactions()
 })
 //save income button 
@@ -65,7 +66,7 @@ document.getElementById("filter-month").addEventListener("change", applyFilters)
 document.getElementById("filter-category").addEventListener("change", applyFilters)
 
 async function loadTransactions(){ //fucntion to load the transactions
-  const transactionCatacher = await fetch("api/Transactions") //catxhing transactions api from mongodb 
+  const transactionCatacher = await fetch("/api/Transactions") //catxhing transactions api from mongodb 
   const transactionData = await transactionCatacher.json()
   console.log(transactionData)
   allTransactions = transactionData
